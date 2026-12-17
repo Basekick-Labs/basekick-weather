@@ -2,8 +2,8 @@ import 'server-only'
 import { CITIES, type City } from './cities'
 import { db, hasDatabase } from './db'
 
-/** A reading older than this is "No recent data". */
-export const STALE_MS = 35 * 60_000
+/** An observation older than this is "No recent data" (OpenWeather observes about every 10 minutes). */
+export const STALE_MS = 45 * 60_000
 
 export type Current = {
   city: City
@@ -72,7 +72,7 @@ export async function overview(now = new Date()): Promise<{ cities: Current[]; u
     const pool = await db()
     const [latest, day, spark] = await Promise.all([
       pool.query(
-        `SELECT DISTINCT ON (city) city, at, temp, feels_like, humidity, pressure, wind_speed, wind_deg, clouds,
+        `SELECT DISTINCT ON (city) city, at, observed_at, temp, feels_like, humidity, pressure, wind_speed, wind_deg, clouds,
                 condition, description, icon
            FROM readings WHERE at > now() - interval '1 day'
           ORDER BY city, at DESC`,
@@ -90,7 +90,8 @@ export async function overview(now = new Date()): Promise<{ cities: Current[]; u
       const l = latest.rows.find((r) => r.city === c.slug)
       const d = day.rows.find((r) => r.city === c.slug)
       if (!l) return empty(c)
-      const at = new Date(l.at)
+      // Shown and judged by when OpenWeather observed it, not the slot it was stored in.
+      const at = new Date(l.observed_at)
       return {
         city: c,
         at: at.toISOString(),

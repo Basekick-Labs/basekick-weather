@@ -48,7 +48,11 @@ export function CityCards({ cities }: { cities: Current[] }) {
                 <p className="mt-1 font-mono text-xs text-muted">
                   H {u.fmtTemp(c.hi24)} · L {u.fmtTemp(c.lo24)} · feels {u.fmtTemp(c.feelsLike)}
                 </p>
-                <Sparkline values={c.spark.map((s) => s.v)} className="mt-4 h-10 w-full" />
+                {c.spark.length >= 2 ? (
+                  <Sparkline values={c.spark.map((s) => s.v)} className="mt-4 h-10 w-full" />
+                ) : (
+                  <p className="mt-4 flex h-10 items-center text-xs text-muted">The 24-hour line fills in as readings arrive.</p>
+                )}
                 <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3 text-xs">
                   <div>
                     <dt className="text-muted">Humidity</dt>
@@ -67,7 +71,7 @@ export function CityCards({ cities }: { cities: Current[] }) {
                   className={`mt-3 font-mono text-[11px] ${c.stale ? 'text-warn' : 'text-muted'}`}
                   suppressHydrationWarning
                 >
-                  {c.stale ? 'No recent data · last ' : 'Updated '}
+                  {c.stale ? 'No recent data · observed ' : 'Observed '}
                   {c.at && ago(c.at)}
                 </p>
               </>
