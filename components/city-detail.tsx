@@ -7,6 +7,7 @@ import { useUnits } from './units'
 import { WeatherIcon } from './weather-icon'
 
 const LABELS: Record<Range, string> = { '24h': '24 hours', '7d': '7 days', '30d': '30 days' }
+const SPAN_MS: Record<Range, number> = { '24h': 86_400_000, '7d': 7 * 86_400_000, '30d': 30 * 86_400_000 }
 
 export function CityDetail({
   current,
@@ -15,6 +16,7 @@ export function CityDetail({
   sql,
   queryMs,
   rows,
+  now,
 }: {
   current: Current
   points: Point[]
@@ -22,9 +24,13 @@ export function CityDetail({
   sql: string
   queryMs: number
   rows: number
+  /** When the server read the data: the charts' time axis ends here. */
+  now: string
 }) {
   const u = useUnits()
   const tz = current.city.tz
+  const end = new Date(now).getTime()
+  const domain: [number, number] = [end - SPAN_MS[range], end]
   const timeFormat = (d: Date) =>
     new Intl.DateTimeFormat(
       'en-US',
@@ -73,12 +79,14 @@ export function CityDetail({
 
       <section className="card p-5" aria-labelledby="t">
         <h2 id="t" className="mb-3 flex items-baseline justify-between font-semibold text-ink">
-          Temperature <span className="font-mono text-xs font-normal text-muted">average, with min–max band ({u.tempUnit})</span>
+          Temperature <span className="font-mono text-xs font-normal text-muted">{range === '24h' ? 'every 10 minutes' : 'average, with min–max band'} ({u.tempUnit})</span>
         </h2>
         <LineChart
           label={`Temperature in ${current.city.name} over the last ${LABELS[range]}`}
           series={points.map((p) => ({ t: p.t, v: u.temp(p.temp), lo: u.temp(p.tempMin), hi: u.temp(p.tempMax) }))}
           band={range !== '24h'}
+          domain={domain}
+          minSpan={4}
           unit={u.tempUnit}
           format={(v) => v.toFixed(0)}
           timeFormat={timeFormat}
@@ -95,6 +103,8 @@ export function CityDetail({
             series={points.map((p) => ({ t: p.t, v: p.humidity }))}
             unit="%"
             color="#5E86B8"
+            domain={domain}
+            minSpan={10}
             height={200}
             width={420}
             timeFormat={timeFormat}
@@ -109,6 +119,8 @@ export function CityDetail({
             series={points.map((p) => ({ t: p.t, v: p.windSpeed === null ? null : u.wind(p.windSpeed) }))}
             unit={u.windUnit}
             color="#3a6a3a"
+            domain={domain}
+            minSpan={4}
             height={200}
             width={420}
             timeFormat={timeFormat}
@@ -120,7 +132,7 @@ export function CityDetail({
         <summary className="flex cursor-pointer items-center justify-between text-sm font-medium text-ink">
           How this chart is read from Postgres
           <span className="font-mono text-xs font-normal text-muted">
-            {queryMs} ms · {points.length} points · {rows.toLocaleString('en-US')} readings stored
+            {queryMs} ms · {points.length} point{points.length === 1 ? '' : 's'} · {rows.toLocaleString('en-US')} readings stored
           </span>
         </summary>
         <pre className="mt-4 overflow-x-auto rounded-xl bg-[#0c1f15] p-4 font-mono text-xs leading-relaxed text-[#d7e6d8]">

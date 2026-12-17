@@ -35,6 +35,8 @@ export function LineChart({
   band = false,
   height = 220,
   width = 720,
+  domain,
+  minSpan = 4,
   label,
 }: {
   series: Series
@@ -46,6 +48,10 @@ export function LineChart({
   height?: number
   /** The drawing's width in its own units: smaller for narrow cards, so the labels keep their size. */
   width?: number
+  /** The time axis, [start, end] in ms: the whole selected range, so a few readings don't pile the labels up. */
+  domain?: [number, number]
+  /** The smallest value span the y axis shows, so near-flat data still gets distinct ticks. */
+  minSpan?: number
   label: string
 }) {
   const ref = useRef<SVGSVGElement>(null)
@@ -58,14 +64,15 @@ export function LineChart({
   const geo = useMemo(() => {
     if (pts.length === 0) return null
     const times = pts.map((p) => new Date(p.t).getTime())
-    const t0 = Math.min(...times)
-    const t1 = Math.max(...times)
+    const t0 = domain ? Math.min(domain[0], ...times) : Math.min(...times)
+    const t1 = domain ? Math.max(domain[1], ...times) : Math.max(...times)
     const vals = pts.flatMap((p) => (band && p.lo !== undefined && p.hi !== undefined ? [p.lo, p.hi, p.v] : [p.v]))
     let lo = Math.min(...vals)
     let hi = Math.max(...vals)
-    if (hi - lo < 1) {
-      hi += 0.5
-      lo -= 0.5
+    if (hi - lo < minSpan) {
+      const mid = (hi + lo) / 2
+      hi = mid + minSpan / 2
+      lo = mid - minSpan / 2
     }
     const m = (hi - lo) * 0.1
     lo -= m
@@ -73,9 +80,10 @@ export function LineChart({
     const x = (t: number) => pad.l + ((t - t0) / (t1 - t0 || 1)) * (W - pad.l - pad.r)
     const y = (v: number) => pad.t + (1 - (v - lo) / (hi - lo)) * (H - pad.t - pad.b)
     const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * (i + 0.5)) / 4)
-    const xticks = [0, 0.25, 0.5, 0.75, 1].map((f) => t0 + (t1 - t0) * f)
+    // Without a domain and with one reading, a single time label.
+    const xticks = t1 > t0 ? [0, 0.25, 0.5, 0.75, 1].map((f) => t0 + (t1 - t0) * f) : [t0]
     return { x, y, ticks, xticks, times }
-  }, [pts, band, H, W])
+  }, [pts, band, H, W, domain, minSpan])
 
   if (!geo) {
     return (
@@ -140,6 +148,8 @@ export function LineChart({
         ))}
         <path d={area} fill={color} fillOpacity={band ? 0.14 : 0.1} />
         <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+        {/* A line needs two readings: until then each one is a dot. */}
+        {pts.length < 3 && pts.map((p, i) => <circle key={p.t} cx={x(times[i])} cy={y(p.v)} r="3.5" fill={color} />)}
         {h && hover !== null && (
           <g>
             <line x1={x(times[hover])} x2={x(times[hover])} y1={pad.t} y2={H - pad.b} stroke="#0F271A" strokeOpacity="0.25" />
