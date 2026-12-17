@@ -31,7 +31,7 @@ export default async function CityPage({ params, searchParams }: Props) {
         <h1 className="mb-6 mt-2 text-3xl font-semibold tracking-[-0.03em] text-ink">
           {city.name} <span className="font-mono text-base font-normal text-muted">{city.country}</span>
         </h1>
-        <CityDetail current={current} points={h.points} range={range} sql={h.sql} queryMs={h.queryMs} rows={s.rows} now={new Date().toISOString()} />
+        <CityDetail current={current} points={h.points} range={range} sql={h.sql} queryMs={h.queryMs} rows={s.rows} now={new Date().toISOString()} engine={h.engine} />
       </div>
     </div>
   )

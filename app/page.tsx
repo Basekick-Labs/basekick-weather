@@ -21,7 +21,7 @@ export default async function Page() {
             Six cities, collected every 10 minutes.
           </h1>
           <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-body">
-            A Basekick task calls OpenWeather, the app stores each reading in Postgres, and these charts read it back.
+            A Basekick task calls OpenWeather, the app stores each reading in Arc, a time-series database on Basekick, and these charts read it back.
             Pick a city for its history.
           </p>
           {unavailable && (

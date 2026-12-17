@@ -135,7 +135,7 @@ export async function renderOgImage() {
             Six cities, every 10 minutes.
           </div>
           <div style={{ marginTop: 22, fontSize: 30, lineHeight: 1.3, color: '#3b5044' }}>
-            A Basekick task collects the weather into Postgres; the app charts it.
+            A Basekick task collects the weather into Arc; the app charts it.
           </div>
 
           <div

@@ -17,6 +17,7 @@ export function CityDetail({
   queryMs,
   rows,
   now,
+  engine,
 }: {
   current: Current
   points: Point[]
@@ -26,6 +27,7 @@ export function CityDetail({
   rows: number
   /** When the server read the data: the charts' time axis ends here. */
   now: string
+  engine: 'arc' | 'postgres'
 }) {
   const u = useUnits()
   const tz = current.city.tz
@@ -130,9 +132,9 @@ export function CityDetail({
 
       <details className="card group p-5">
         <summary className="flex cursor-pointer items-center justify-between text-sm font-medium text-ink">
-          How this chart is read from Postgres
+          How this chart is read from {engine === 'arc' ? 'Arc' : 'Postgres'}
           <span className="font-mono text-xs font-normal text-muted">
-            {queryMs} ms · {points.length} point{points.length === 1 ? '' : 's'} · {rows.toLocaleString('en-US')} readings stored
+            {engine === 'arc' ? `Arc ran it in ${queryMs} ms` : `${queryMs} ms`} · {points.length} point{points.length === 1 ? '' : 's'} · {rows.toLocaleString('en-US')} readings stored
           </span>
         </summary>
         <pre className="mt-4 overflow-x-auto rounded-xl bg-[#0c1f15] p-4 font-mono text-xs leading-relaxed text-[#d7e6d8]">

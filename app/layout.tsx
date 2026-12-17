@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 const wordmark = JetBrains_Mono({ subsets: ['latin'], weight: '700', variable: '--font-jetbrains-wordmark', display: 'swap' })
 
 const DESCRIPTION =
-  'Weather for six cities, collected every 10 minutes into Postgres and charted: a demo app running on Basekick.'
+  'Weather for six cities, collected every 10 minutes into Arc and charted: a demo app running on Basekick.'
 
 // Absolute URLs (og:image) use the host that served the page.
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <Logo dark />
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
-                This app runs on Basekick: one app, one Postgres and a task every 10 minutes. Weather data from{' '}
+                This app runs on Basekick: one app, an Arc time-series database and a task every 10 minutes. Weather data from{' '}
                 <a href="https://openweathermap.org" className="text-mint hover:text-white">
                   OpenWeather
                 </a>
